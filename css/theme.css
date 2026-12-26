@@ -1,0 +1,81 @@
+/* 订单管理工作台：主题切换效果（圆心扩散 + 图标旋转） */
+
+/* 整页快照从按钮中心圆形揭示，确保所有页面内容同步扩散 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+::view-transition-new(root) {
+  animation: theme-reveal .55s cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
+}
+
+/* 页面内容置于背景层之上 */
+.app { position: relative; z-index: 1; }
+
+.theme-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.theme-layer.dark {
+  background:
+    radial-gradient(1200px 800px at 15% 10%, #1e2340 0%, transparent 55%),
+    radial-gradient(1000px 700px at 90% 85%, #2a1b3d 0%, transparent 55%),
+    #0e1020;
+}
+
+.theme-layer.light {
+  background:
+    radial-gradient(1200px 800px at 15% 10%, #dbeafe 0%, transparent 55%),
+    radial-gradient(1000px 700px at 90% 85%, #fce7f3 0%, transparent 55%),
+    #f2f4f9;
+  clip-path: circle(0px at 50% 50%);
+}
+
+/* 沿用顶部栏图标按钮尺寸，仅替换为主题旋转效果 */
+#btnTheme {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#btnTheme .icon-wrap {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+#btnTheme svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), opacity .3s;
+}
+
+/* 暗色态显示太阳 */
+#btnTheme .icon-sun { transform: rotate(0) scale(1); opacity: 1; }
+#btnTheme .icon-moon { transform: rotate(180deg) scale(0); opacity: 0; }
+
+/* 亮色态太阳旋出、月亮旋入 */
+body.light-theme #btnTheme .icon-sun { transform: rotate(-180deg) scale(0); opacity: 0; }
+body.light-theme #btnTheme .icon-moon { transform: rotate(0) scale(1); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  #btnTheme svg { transition: none; }
+}

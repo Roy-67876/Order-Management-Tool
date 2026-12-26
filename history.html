@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>操作历史记录 - 订单管理工作台</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部栏（与订单列表页保持一致） -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7l9-4 9 4-9 4-9-4z"></path>
+              <path d="M3 12l9 4 9-4"></path>
+              <path d="M3 17l9 4 9-4"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>订单管理工作台</h1>
+            <p>Order Management Workbench | Developed By Roy</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <input type="file" id="importHistoryFile" accept=".json,application/json" hidden />
+          <a href="index.html" class="btn btn-ghost" id="btnHome">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span class="btn-label">返回首页</span>
+          </a>
+          <button type="button" class="btn btn-ghost" id="btnImportHistory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span class="btn-label">导入记录</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnExportHistory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span class="btn-label">导出记录</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-icon" id="btnTheme" aria-label="切换深浅模式">
+            <span class="icon-wrap">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- 内联提示（导入结果 / 错误） -->
+      <div class="notice-bar" id="noticeBar" role="status" hidden>
+        <span id="noticeText"></span>
+        <button type="button" class="notice-close" id="btnNoticeClose" aria-label="关闭提示">×</button>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>操作历史记录</h2>
+            <span class="count-badge" id="resultCount">0 条</span>
+          </div>
+          <div class="panel-head-right">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnSampleHistory">示例数据</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearHistory">清空记录</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="searchInput" placeholder="搜索订单号、买家、国家、时间、操作类型..." autocomplete="off" />
+            <button type="button" class="search-clear" id="btnClearSearch" hidden>×</button>
+          </div>
+          <select id="filterAction" aria-label="按操作类型筛选">
+            <option value="">全部操作</option>
+            <option value="新增">新增</option>
+            <option value="修改">修改</option>
+            <option value="删除">删除</option>
+            <option value="恢复">恢复</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm btn-subtle" id="btnResetFilter">清空筛选</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="order-table history-table" id="historyTable">
+            <thead>
+              <tr>
+                <th class="col-time">操作时间</th>
+                <th class="col-order">订单号</th>
+                <th>买家名字</th>
+                <th class="col-country">国家/地区</th>
+                <th class="col-products">产品</th>
+                <th class="col-amount">订单金额</th>
+                <th class="col-status">订单状态</th>
+                <th class="col-action-type">操作类型</th>
+                <th class="col-detail">操作内容</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <p>暂无操作记录</p>
+            <span>新增、删除或修改订单后，最近 100 次操作会显示在这里</span>
+          </div>
+        </div>
+
+        <div class="pagination" id="pagination">
+          <div class="page-info" id="pageInfo"></div>
+          <div class="page-controls">
+            <select id="pageSize" aria-label="每页显示条数">
+              <option value="25" selected>25 条/页</option>
+              <option value="50">50 条/页</option>
+              <option value="100">100 条/页</option>
+            </select>
+            <button type="button" class="page-btn" id="btnPrev">上一页</button>
+            <span class="page-num" id="pageNum">1 / 1</span>
+            <button type="button" class="page-btn" id="btnNext">下一页</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 恢复示例操作记录确认弹窗 -->
+  <div class="modal-backdrop" id="sampleModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="sampleModalTitle">
+      <div class="modal-header">
+        <h3 id="sampleModalTitle">恢复示例操作记录</h3>
+      </div>
+      <div class="modal-body">
+        <p>确定恢复初始操作历史示例数据吗？当前操作记录将被覆盖，此操作不可撤销。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="sampleModal">取消</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmSample">确认恢复</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 清空记录确认弹窗 -->
+  <div class="modal-backdrop" id="clearModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+      <div class="modal-header">
+        <h3 id="clearModalTitle">清空操作历史记录</h3>
+      </div>
+      <div class="modal-body">
+        <p>确定清空全部操作历史记录吗？此操作不可恢复，且不影响订单数据。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="clearModal">取消</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmClear">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/custom-select.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/back-to-top.js"></script>
+
+  <!-- 一键置顶悬浮按钮 -->
+  <button type="button" class="back-to-top" id="btnBackToTop" aria-label="一键置顶" title="一键置顶">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+  </button>
+</body>
+</html>

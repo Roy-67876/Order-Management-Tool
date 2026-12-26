@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>订单管理工作台</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7l9-4 9 4-9 4-9-4z"></path>
+            <path d="M3 12l9 4 9-4"></path>
+            <path d="M3 17l9 4 9-4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>订单管理工作台</h1>
+          <p>Order Management Workbench | Developed By Roy</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+        <a href="index.html" class="btn btn-ghost" id="btnHome">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span class="btn-label">首页</span>
+        </a>
+        <button type="button" class="btn btn-ghost" id="btnImport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span class="btn-label">导入订单</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnExport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span class="btn-label">导出订单</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnAdd">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span class="btn-label">新增订单</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnStats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span class="btn-label">数据统计</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnHistory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span class="btn-label">操作历史</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnTrash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+          <span class="btn-label">回收站</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-icon" id="btnTheme" aria-label="切换深浅模式">
+          <span class="icon-wrap">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          </span>
+        </button>
+      </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- 内联提示（导入结果 / 错误） -->
+      <div class="notice-bar" id="noticeBar" role="status" hidden>
+        <span id="noticeText"></span>
+        <button type="button" class="notice-close" id="btnNoticeClose" aria-label="关闭提示">×</button>
+      </div>
+
+      <!-- 统计卡片（与数据统计页核心指标一致） -->
+      <section class="stats" id="overviewStats" aria-label="订单概览"></section>
+
+      <!-- 状态统计 -->
+      <section class="status-stats" id="statusStats" aria-label="各状态订单统计"></section>
+
+      <!-- 查询与筛选 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>订单列表</h2>
+            <span class="count-badge" id="resultCount">0 条</span>
+          </div>
+          <div class="panel-head-right">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnResetData">示例数据</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearData">清空数据</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="searchInput" placeholder="搜索订单号、日期、买家、国家、品名、型号、产品ID、状态、金额..." autocomplete="off" />
+            <button type="button" class="search-clear" id="btnClearSearch" hidden>×</button>
+          </div>
+          <select id="filterLevel" aria-label="按客户等级筛选">
+            <option value="">全部等级</option>
+            <option value="L1">L1</option>
+            <option value="L2">L2</option>
+            <option value="L3">L3</option>
+            <option value="L4">L4</option>
+            <option value="其他">其他</option>
+          </select>
+          <select id="filterMonth" aria-label="按订单日期年月筛选">
+            <option value="">订单日期</option>
+          </select>
+          <select id="filterStatus" aria-label="按订单状态筛选">
+            <option value="">全部状态</option>
+            <option value="确认中">确认中</option>
+            <option value="待支付">待支付</option>
+            <option value="待发货">待发货</option>
+            <option value="运输中">运输中</option>
+            <option value="已完成">已完成</option>
+            <option value="已关闭">已关闭</option>
+          </select>
+          <select id="filterCountry" aria-label="按国家筛选">
+            <option value="">全部国家</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm btn-subtle" id="btnResetFilter">清空筛选</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="order-table" id="orderTable">
+            <thead>
+              <tr>
+                <th class="col-order">订单号</th>
+                <th class="col-date">订单日期</th>
+                <th class="col-level">客户等级</th>
+                <th>买家信息</th>
+                <th class="col-country">国家/地区</th>
+                <th class="col-products">产品明细</th>
+                <th class="col-num">运费</th>
+                <th class="col-amount sortable" data-sort="amount">
+                  订单金额（含运费） <span class="sort-icon">↕</span>
+                </th>
+                <th class="col-status">订单状态</th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="orderTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <p id="emptyText">暂无订单数据</p>
+            <button type="button" class="btn btn-primary btn-sm" id="btnEmptyAdd">新增第一笔订单</button>
+          </div>
+        </div>
+
+        <div class="pagination" id="pagination">
+          <div class="page-info" id="pageInfo"></div>
+          <div class="page-controls">
+            <select id="pageSize" aria-label="每页显示条数">
+              <option value="10">10 条/页</option>
+              <option value="20">20 条/页</option>
+              <option value="50">50 条/页</option>
+            </select>
+            <button type="button" class="page-btn" id="btnPrev">上一页</button>
+            <span class="page-num" id="pageNum">1 / 1</span>
+            <button type="button" class="page-btn" id="btnNext">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 最近操作历史（最近 10 条） -->
+      <section class="panel home-recent-panel" aria-label="最近操作历史">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>最近操作历史</h2>
+            <span class="count-badge" id="recentHistoryCount">0 条</span>
+          </div>
+          <div class="panel-head-right">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnMoreHistory">查看更多</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="order-table history-table" id="recentHistoryTable">
+            <thead>
+              <tr>
+                <th class="col-time">操作时间</th>
+                <th class="col-order">订单号</th>
+                <th>买家名字</th>
+                <th class="col-country">国家/地区</th>
+                <th class="col-products">产品</th>
+                <th class="col-amount">订单金额</th>
+                <th class="col-status">订单状态</th>
+                <th class="col-action-type">操作类型</th>
+                <th class="col-detail">操作内容</th>
+              </tr>
+            </thead>
+            <tbody id="recentHistoryBody"></tbody>
+          </table>
+          <div class="empty-state" id="recentHistoryEmpty" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <p>暂无操作记录</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 最近删除（最近 10 条） -->
+      <section class="panel home-recent-panel" aria-label="最近删除">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>最近删除</h2>
+            <span class="count-badge" id="recentTrashCount">0 条</span>
+          </div>
+          <div class="panel-head-right">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnMoreTrash">查看更多</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="order-table history-table" id="recentTrashTable">
+            <thead>
+              <tr>
+                <th class="col-time">删除时间</th>
+                <th class="col-order">订单号</th>
+                <th class="col-date">订单日期</th>
+                <th>客户等级</th>
+                <th>买家名字</th>
+                <th class="col-country">国家/地区</th>
+                <th class="col-products">产品明细</th>
+                <th class="col-amount">订单金额</th>
+                <th class="col-status">订单状态</th>
+              </tr>
+            </thead>
+            <tbody id="recentTrashBody"></tbody>
+          </table>
+          <div class="empty-state" id="recentTrashEmpty" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+            <p>回收站为空</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 新增/编辑弹窗 -->
+  <div class="modal-backdrop" id="formModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+      <div class="modal-header">
+        <h3 id="formModalTitle">新增订单</h3>
+        <button type="button" class="modal-close" data-close="formModal" aria-label="关闭">×</button>
+      </div>
+      <form id="orderForm" novalidate>
+        <div class="modal-body">
+          <div class="form-section">
+            <div class="form-section-title">买家信息</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="fCustomerLevel">客户等级 <span class="req">*</span></label>
+                <div class="combo combo-level" data-combo>
+                  <input type="text" id="fCustomerLevel" name="customerLevel" placeholder="选择客户等级" required readonly autocomplete="off" />
+                  <button type="button" class="combo-arrow" tabindex="-1" aria-label="展开客户等级列表">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <ul class="combo-list" role="listbox" hidden>
+                    <li role="option" data-value="L1">L1</li>
+                    <li role="option" data-value="L2">L2</li>
+                    <li role="option" data-value="L3">L3</li>
+                    <li role="option" data-value="L4">L4</li>
+                    <li role="option" data-value="其他">其他</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="fBuyerName">买家名字 <span class="req">*</span></label>
+                <input type="text" id="fBuyerName" name="buyerName" placeholder="如：John Smith" required maxlength="60" />
+              </div>
+              <div class="form-field">
+                <label for="fCountry">国家 <span class="req">*</span></label>
+                <div class="combo combo-country" data-combo>
+                  <input type="text" id="fCountry" name="country" placeholder="输入或选择国家" required maxlength="40" autocomplete="off" />
+                  <button type="button" class="combo-arrow" tabindex="-1" aria-label="展开国家列表">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <ul class="combo-list" id="countryComboList" role="listbox" hidden></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">订单信息</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="fOrderNo">订单号 <span class="req">*</span></label>
+                <input type="text" id="fOrderNo" name="orderNo" placeholder="如：2026-0001" required maxlength="50" />
+              </div>
+              <div class="form-field">
+                <label for="fOrderDate">订单日期 <span class="req">*</span></label>
+                <input type="date" id="fOrderDate" name="orderDate" required />
+              </div>
+              <div class="form-field">
+                <label for="fFreight">运费 (USD) <span class="req">*</span></label>
+                <input type="number" id="fFreight" name="freight" placeholder="0.00" required min="0" step="0.01" />
+              </div>
+              <div class="form-field form-field-full">
+                <label>订单状态 <span class="req">*</span></label>
+                <div class="radio-group" role="radiogroup" aria-label="订单状态">
+                  <label class="radio-chip s-0"><input type="radio" name="status" value="确认中" required /><span>确认中</span></label>
+                  <label class="radio-chip s-1"><input type="radio" name="status" value="待支付" /><span>待支付</span></label>
+                  <label class="radio-chip s-2"><input type="radio" name="status" value="待发货" /><span>待发货</span></label>
+                  <label class="radio-chip s-3"><input type="radio" name="status" value="运输中" /><span>运输中</span></label>
+                  <label class="radio-chip s-4"><input type="radio" name="status" value="已完成" /><span>已完成</span></label>
+                  <label class="radio-chip s-5"><input type="radio" name="status" value="已关闭" /><span>已关闭</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title form-section-title-row">
+              <span>产品明细</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnAddProduct">+ 添加产品</button>
+            </div>
+            <div class="product-list" id="productList"></div>
+            <div class="product-summary">
+              <div class="product-summary-row">
+                <span>产品小计合计</span>
+                <strong id="fProductsSubtotal">$0.00</strong>
+              </div>
+              <div class="product-summary-row product-summary-total">
+                <span>运费</span>
+                <strong id="fFreightDisplay">$0.00</strong>
+              </div>
+              <div class="product-summary-row product-summary-grand">
+                <span>订单金额（含运费）</span>
+                <strong id="fAmount">$0.00</strong>
+              </div>
+            </div>
+          </div>
+          <p class="form-error" id="formError" hidden></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="formModal">取消</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmit">保存订单</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 删除确认弹窗 -->
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">确认删除</h3>
+        <button type="button" class="modal-close" data-close="deleteModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="delete-text">确定要删除订单 <strong id="deleteOrderNo"></strong> 吗？此操作不可撤销。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="deleteModal">取消</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重置示例数据确认弹窗 -->
+  <div class="modal-backdrop" id="resetModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <div class="modal-header">
+        <h3 id="resetModalTitle">重置示例数据</h3>
+        <button type="button" class="modal-close" data-close="resetModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="delete-text">确定恢复初始示例数据吗？<strong>当前订单将被覆盖</strong>，此操作不可撤销。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="resetModal">取消</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmReset">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 清空示例数据确认弹窗 -->
+  <div class="modal-backdrop" id="clearModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+      <div class="modal-header">
+        <h3 id="clearModalTitle">清空示例数据</h3>
+        <button type="button" class="modal-close" data-close="clearModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="delete-text">确定清空<strong>全部订单数据</strong>吗？此操作不可撤销。</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="clearModal">取消</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmClear">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入确认弹窗 -->
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-header">
+        <h3 id="importModalTitle">导入订单</h3>
+        <button type="button" class="modal-close" data-close="importModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="import-file">文件：<strong id="importFileName"></strong></p>
+        <p class="delete-text" id="importSummary"></p>
+        <div class="import-hint">合并导入将跳过重复订单号；覆盖导入会替换当前全部订单。</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="importModal">取消</button>
+        <button type="button" class="btn btn-outline" id="btnImportMerge">合并导入</button>
+        <button type="button" class="btn btn-primary" id="btnImportReplace">覆盖导入</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/custom-select.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/back-to-top.js"></script>
+
+  <!-- 一键置顶悬浮按钮 -->
+  <button type="button" class="back-to-top" id="btnBackToTop" aria-label="一键置顶" title="一键置顶">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+  </button>
+</body>
+</html>
